@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="292" viewBox="0 0 424 292" role="img" aria-labelledby="title desc">
+<title id="title">Language and repository breakdown</title><desc id="desc">GitHub language bytes from public repositories excluding forks and this profile.</desc>
+<rect x=".5" y=".5" width="423" height="291" rx="10" fill="#101923" stroke="#344457"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="22" y="30" font-size="15" fill="#7bd5ea" font-weight="bold">Public repositories</text>
+<text x="22" y="76" font-size="36" fill="#eff6fc" font-weight="bold">5</text>
+<text x="22" y="98" font-size="13" fill="#a8bacd" font-weight="normal">Repositories</text>
+<text x="220" y="76" font-size="36" fill="#eff6fc" font-weight="bold">2</text>
+<text x="220" y="98" font-size="13" fill="#a8bacd" font-weight="normal">Forks</text>
+<rect x="22" y="116" width="380" height="1" rx="0" fill="#344457"/>
+<text x="22" y="142" font-size="13" fill="#a8bacd" font-weight="normal">Language share · public repos excluding forks</text>
+<text x="22" y="171" font-size="13" fill="#eff6fc" font-weight="normal">Jupyter Notebook</text>
+<text x="357" y="171" font-size="12" fill="#a8bacd" font-weight="normal">56.8%</text>
+<rect x="22" y="178" width="380" height="5" rx="3" fill="#25364a"/>
+<rect x="22" y="178" width="216" height="5" rx="3" fill="#e98d57"/>
+<text x="22" y="202" font-size="13" fill="#eff6fc" font-weight="normal">Scala</text>
+<text x="357" y="202" font-size="12" fill="#a8bacd" font-weight="normal">25.0%</text>
+<rect x="22" y="209" width="380" height="5" rx="3" fill="#25364a"/>
+<rect x="22" y="209" width="95" height="5" rx="3" fill="#f07c85"/>
+<text x="22" y="233" font-size="13" fill="#eff6fc" font-weight="normal">Python</text>
+<text x="357" y="233" font-size="12" fill="#a8bacd" font-weight="normal">10.8%</text>
+<rect x="22" y="240" width="380" height="5" rx="3" fill="#25364a"/>
+<rect x="22" y="240" width="41" height="5" rx="3" fill="#67a9e6"/>
+<text x="22" y="264" font-size="13" fill="#eff6fc" font-weight="normal">Other</text>
+<text x="357" y="264" font-size="12" fill="#a8bacd" font-weight="normal">7.4%</text>
+<rect x="22" y="271" width="380" height="5" rx="3" fill="#25364a"/>
+<rect x="22" y="271" width="28" height="5" rx="3" fill="#a3b5cb"/>
+</g>
+</svg>

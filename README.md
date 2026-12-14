@@ -1,22 +1,16 @@
 # Aaron Saji Abraham
 
-## Selected work
+| Activity Metrics | Language &amp; Repository Metrics |
+| :---: | :---: |
+| ![GitHub contributions and active days with a six-month calendar](profile-metrics/activity.svg) | ![Public repository counts, forks, and language breakdown](profile-metrics/languages.svg) |
 
-### [Veterinary Clinic Data Lake](https://github.com/aaronab810/isit312-bigdata)
+## Projects & research
 
-Our team used Spark SQL and Hive to link visits, clinical notes, and lab results. We reconciled counts across 61,527 visits in the test dataset.
+- **[Reddit Activity and Dubai Property Registrations](https://github.com/aaronab810/dld_reddit)** · Co-authored a reproducible study using weekly Reddit and land-registration data. I helped publish the aggregate dataset and reproduction tools.
+- **[Veterinary Clinic Data Lake](https://github.com/aaronab810/isit312-bigdata)** · Our team used Spark SQL and Hive to link visits, clinical notes, and lab results. We reconciled totals across 61,527 visits in the test dataset.
+- **Banking Signal Monitor** · Prototype for analyzing public discussion about banking, summarizing risk signals, and routing high-risk cases for human review.
 
-### [Buzzlytics](https://github.com/aaronab810/Buzzlytics---CSCI435)
-
-I worked on the Varroa mite detection workflow and demo interface for a team project that uses computer vision to monitor beehive health.
-
-## GitHub activity
-
-| Contributions | Active days | Public repositories |
-| :--- | :--- | :--- |
-| **195** | **47** | **5** |
-
-<sub>Public GitHub snapshot from December 14, 2026. Activity covers the past year.</sub>
+I also contributed to the mite-detection workflow and demo interface in [Buzzlytics](https://github.com/aaronab810/Buzzlytics---CSCI435), a beehive-monitoring team project.
 
 <p align="center">
   <picture>
