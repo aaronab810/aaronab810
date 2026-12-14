@@ -1,8 +1,8 @@
 # Aaron Saji Abraham
 
-| Activity Metrics | Language &amp; Repository Metrics |
+| Activity Metrics | Languages &amp; Repos |
 | :---: | :---: |
-| ![GitHub contributions and active days with a six-month calendar](profile-metrics/activity.svg) | ![Public repository counts, forks, and language breakdown](profile-metrics/languages.svg) |
+| ![GitHub activity and a six-month contribution calendar](profile-metrics/activity.svg) | ![Pull requests and language breakdown across public projects](profile-metrics/languages.svg) |
 
 ## Projects & research
 

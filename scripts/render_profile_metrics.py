@@ -2,6 +2,7 @@ from collections import Counter
 from datetime import date, timedelta
 from html import escape
 from html.parser import HTMLParser
+from itertools import groupby
 import json
 from pathlib import Path
 import re
@@ -11,14 +12,17 @@ from urllib.request import Request, urlopen
 
 USER = "aaronab810"
 OUTPUT = Path(__file__).resolve().parents[1] / "profile-metrics"
-PALETTE = ("#25364a", "#2a5875", "#297da0", "#26a5c7", "#55cce8")
+PALETTE = ("#d8e2dc", "#a1dfad", "#59b96d", "#2d9850", "#1c713e")
 LANGUAGE_COLORS = {
-    "Jupyter Notebook": "#e98d57",
-    "Python": "#67a9e6",
-    "Scala": "#f07c85",
-    "Shell": "#8acb91",
-    "HiveQL": "#c2a9ed",
+    "Jupyter Notebook": "#e58948",
+    "Python": "#5b9cdc",
+    "Scala": "#ed6a79",
+    "Shell": "#8ccd66",
+    "HiveQL": "#b7a2ed",
+    "HTML": "#f2795c",
+    "JavaScript": "#e8d253",
 }
+PULL_REQUEST_STATES = (("Open", "#3fb950"), ("Merged", "#a371f7"), ("Closed", "#f85149"))
 
 
 def fetch(url):
@@ -34,12 +38,27 @@ def api(path):
 class ContributionCalendar(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.levels = {}
+        self.cells = {}
+        self.counts = {}
+        self.tooltip_target = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "td" and "data-date" in attrs and "data-level" in attrs:
-            self.levels[date.fromisoformat(attrs["data-date"])] = int(attrs["data-level"])
+            self.cells[attrs["id"]] = (date.fromisoformat(attrs["data-date"]), int(attrs["data-level"]))
+        if tag == "tool-tip" and attrs.get("for", "").startswith("contribution-day-component-"):
+            self.tooltip_target = attrs["for"]
+
+    def handle_data(self, data):
+        if self.tooltip_target:
+            count = re.match(r"\s*(No|[\d,]+) contributions?\b", data)
+            if count:
+                value = count[1].replace(",", "")
+                self.counts[self.tooltip_target] = 0 if value == "No" else int(value)
+
+    def handle_endtag(self, tag):
+        if tag == "tool-tip":
+            self.tooltip_target = None
 
 
 def public_calendar():
@@ -47,25 +66,25 @@ def public_calendar():
     summary = re.search(r"([\d,]+)\s+contributions?\s+in the last year", page)
     calendar = ContributionCalendar()
     calendar.feed(page)
-    if not summary or len(calendar.levels) < 360 or set(calendar.levels.values()) - set(range(5)):
+    days = {day: (level, calendar.counts.get(cell)) for cell, (day, level) in calendar.cells.items()}
+    if not summary or len(days) < 360 or any(not 0 <= level < len(PALETTE) for level, _ in days.values()):
         raise ValueError("GitHub did not return a complete public contribution calendar")
-    return int(summary.group(1).replace(",", "")), calendar.levels
+    return int(summary[1].replace(",", "")), days
 
 
-def public_repositories():
-    repositories = []
+def paginated(path):
     for page in range(1, 11):
-        items = api(f"/users/{USER}/repos?type=owner&per_page=100&page={page}")
-        repositories.extend(repo for repo in items if not repo["private"])
+        items = api(f"{path}&per_page=100&page={page}")
+        yield from items
         if len(items) < 100:
-            return repositories
-    raise ValueError("Public repository pagination exceeded the supported limit")
+            return
+    raise ValueError(f"Pagination exceeded the supported limit for {path}")
 
 
-def label(x, y, value, size=13, color="#a8bacd", weight="normal"):
+def label(x, y, value, size=14, color="var(--muted)", weight="normal", anchor="start"):
     return (
         f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
-        f'font-weight="{weight}">{escape(str(value))}</text>'
+        f'font-weight="{weight}" text-anchor="{anchor}">{escape(str(value))}</text>'
     )
 
 
@@ -78,79 +97,138 @@ def card(title, description, elements):
         '<svg xmlns="http://www.w3.org/2000/svg" width="424" height="292" viewBox="0 0 424 292" '
         'role="img" aria-labelledby="title desc">\n'
         f'<title id="title">{escape(title)}</title><desc id="desc">{escape(description)}</desc>\n'
-        '<rect x=".5" y=".5" width="423" height="291" rx="10" fill="#101923" stroke="#344457"/>\n'
+        '<style>:root{--fg:#f0f6fc;--muted:#a9b6c3;--accent:#79b8ff;--line:#303b48}'
+        '@media(prefers-color-scheme:light){:root{--fg:#1f2328;--muted:#495563;'
+        '--accent:#0969da;--line:#d1d9e0}}</style>\n'
         '<g font-family="Segoe UI, Arial, sans-serif">\n' + "\n".join(elements) + "\n</g>\n</svg>\n"
     )
 
 
-def number(x, value, caption):
-    return [label(x, 76, f"{value:,}", 36, "#eff6fc", "bold"), label(x, 98, caption)]
+def section(y, title):
+    return label(18, y, title, 18, "var(--accent)", "bold")
+
+
+def rule(y):
+    return box(18, y, 388, 1, "var(--line)", 0)
+
+
+def meter(y, parts):
+    parts = [(value, color) for value, color in parts if value]
+    total = sum(value for value, _ in parts)
+    offset = 0
+    bars = []
+    for value, color in parts:
+        left = round(388 * offset / total)
+        offset += value
+        right = round(388 * offset / total)
+        bars.append(box(18 + left, y, right - left, 8, color, 0))
+    return (
+        f'<clipPath id="meter-{y}"><rect x="18" y="{y}" width="388" height="8" rx="4"/></clipPath>'
+        f'{box(18, y, 388, 8, "var(--line)", 4)}'
+        f'<g clip-path="url(#meter-{y})">{"".join(bars)}</g>'
+    )
+
+
+def legend(x, y, name, color):
+    return f'<circle cx="{x}" cy="{y - 4}" r="4" fill="{color}"/>' + label(x + 10, y, name, 14, "var(--fg)")
 
 
 def calendar_tile(x, y, level):
-    height = level * 5
+    height = (0, 3, 6, 11, 16)[level]
     top = y - height
-    tile = f'<path d="M{x} {top} l10 -2 5 5 -10 2z" fill="{PALETTE[level]}"/>'
+    tile = f'<path d="M{x:g} {top:g} l6 3 -7 4 -6 -3z" fill="{PALETTE[level]}"/>'
     if not height:
         return tile
     return (
-        f'<path d="M{x + 5} {top + 5} l10 -2 v{height} l-10 2z" fill="#225977"/>'
-        f'<path d="M{x} {top} l5 5 v{height} l-5 -5z" fill="#2d7f9b"/>'
+        f'<path d="M{x + 6:g} {top + 3:g} l-7 4 v{height} l7 -4z" fill="#185e35"/>'
+        f'<path d="M{x - 1:g} {top + 7:g} l-6 -3 v{height} l6 3z" fill="#27834a"/>'
         + tile
     )
 
 
-def activity_card(total, levels):
-    active = sum(level > 0 for level in levels.values())
-    newest = max(levels)
+def activity_card(total, days):
+    active = sum(level > 0 for level, _ in days.values())
+    newest = max(days)
     sunday = newest - timedelta(days=(newest.weekday() + 1) % 7)
     first = sunday - timedelta(weeks=25)
-    elements = [label(22, 30, "Past year · GitHub activity", 15, "#7bd5ea", "bold")]
-    elements += number(22, total, "Contributions") + number(220, active, "Active days")
-    elements += [box(22, 116, 380, 1, "#344457", 0), label(22, 142, "Contribution calendar · last 26 weeks", 13)]
-    for day in range(7):
-        for week in range(26):
+    activity = [days.get(first + timedelta(days=i), (0, None)) for i in range((newest - first).days + 1)]
+    streak = max((sum(1 for _ in run) for yes, run in groupby(activity, key=lambda day: day[0] > 0) if yes), default=0)
+    elements = [
+        section(29, "GitHub activity"), label(18, 51, "Past 12 months"),
+        label(18, 82, f"{total:,}", 23, "var(--fg)", "bold"),
+        label(86, 82, "Contributions", 15),
+        label(229, 82, active, 23, "var(--fg)", "bold"),
+        label(272, 82, "Active days", 15),
+        rule(104), section(133, "Contribution calendar"),
+        label(18, 152, "Last 26 weeks"),
+        label(273, 190, f"{streak} days", 18, "var(--fg)", "bold"),
+        label(273, 212, "Longest streak"),
+    ]
+    if all(count is not None for _, count in activity):
+        elements.extend([
+            label(273, 243, max(count for _, count in activity), 18, "var(--fg)", "bold"),
+            label(273, 265, "Busiest day"),
+        ])
+    for week in range(26):
+        for day in range(7):
             point = first + timedelta(weeks=week, days=day)
             if point <= newest:
-                elements.append(calendar_tile(32 + week * 12 + day * 6, 211 - week * 2 + day * 6, levels.get(point, 0)))
-    elements.extend([label(273, 276, "Less", 11), label(379, 276, "More", 11)])
-    elements.extend(box(302 + i * 14, 267, 10, 10, color, 2) for i, color in enumerate(PALETTE))
+                level, _ = days.get(point, (0, None))
+                elements.append(calendar_tile(68 + week * 6.9 - day * 7.4, 174 + week * 3.1 + day * 4.4, level))
     return card("GitHub contribution activity", f"{total} contributions across {active} active days in the past year.", elements)
 
 
-def repository_card(repositories, languages):
-    elements = [label(22, 30, "Public repositories", 15, "#7bd5ea", "bold")]
-    elements += number(22, len(repositories), "Repositories")
-    elements += number(220, sum(repo["fork"] for repo in repositories), "Forks")
-    elements += [box(22, 116, 380, 1, "#344457", 0), label(22, 142, "Language share · public repos excluding forks", 13)]
+def repository_card(repositories, projects, reviews, languages):
+    forks = sum(repo["fork"] for repo in repositories)
+    elements = [
+        section(29, "Pull requests"),
+        label(18, 51, "Across original public projects"),
+        meter(65, [(reviews[state], color) for state, color in PULL_REQUEST_STATES]),
+        label(18, 120, f"{len(projects)} original projects  ·  {forks} forks  ·  {len(repositories)} public repos", 14),
+        rule(137), section(165, "Most used languages"),
+        label(18, 188, "Share of code in original public projects"),
+    ]
+    for i, (state, color) in enumerate(PULL_REQUEST_STATES):
+        elements.append(legend(22 + 131 * i, 95, f"{reviews[state]} {state.lower()}", color))
     total = languages.total()
-    shares = languages.most_common(4)
-    if len(languages) > 4:
-        shares = shares[:3] + [("Other", total - sum(count for _, count in shares[:3]))]
-    if not total:
-        elements.append(label(22, 171, "No language bytes reported."))
-    for i, (language, count) in enumerate(shares):
-        y = 171 + i * 31
-        share = count / total
+    shares = languages.most_common(6)
+    if len(languages) > 6:
+        shares = shares[:5] + [("Other", total - sum(count for _, count in shares[:5]))]
+    entries = [(name, count, LANGUAGE_COLORS.get(name, "#91a4bb")) for name, count in shares]
+    elements.append(meter(201, [(count, color) for _, count, color in entries]))
+    if not entries:
+        elements.append(label(18, 235, "No language bytes reported."))
+    for i, (name, count, color) in enumerate(entries):
+        x = 22 + 199 * (i % 2)
+        y = 233 + 22 * (i // 2)
         elements.extend([
-            label(22, y, language, 13, "#eff6fc"),
-            label(357, y, f"{share:.1%}", 12),
-            box(22, y + 7, 380, 5, "#25364a"),
-            box(22, y + 7, max(2, round(380 * share)), 5, LANGUAGE_COLORS.get(language, "#a3b5cb")),
+            legend(x, y, name, color),
+            label(x + 177, y, f"{count / total:.1%}", 12, anchor="end"),
         ])
-    return card("Language and repository breakdown", "GitHub language bytes from public repositories excluding forks and this profile.", elements)
+    return card("Language and repository breakdown", "Pull requests and code language bytes from original public projects.", elements)
 
 
 def main():
-    total, levels = public_calendar()
-    repositories = public_repositories()
+    total, days = public_calendar()
+    repositories = [repo for repo in paginated(f"/users/{USER}/repos?type=owner") if not repo["private"]]
+    projects = [repo for repo in repositories if not repo["fork"] and repo["name"].lower() != USER.lower()]
     languages = Counter()
-    for repo in repositories:
-        if not repo["fork"] and repo["name"].lower() != USER.lower():
-            languages.update(api(f'/repos/{USER}/{quote(repo["name"], safe="")}/languages'))
+    reviews = Counter()
+    for repo in projects:
+        path = f'/repos/{USER}/{quote(repo["name"], safe="")}'
+        languages.update(api(f"{path}/languages"))
+        for item in paginated(f"{path}/issues?state=all"):
+            if "pull_request" not in item:
+                continue
+            if item["state"] == "open":
+                reviews["Open"] += 1
+            elif item["pull_request"].get("merged_at"):
+                reviews["Merged"] += 1
+            else:
+                reviews["Closed"] += 1
     cards = {
-        "activity.svg": activity_card(total, levels),
-        "languages.svg": repository_card(repositories, languages),
+        "activity.svg": activity_card(total, days),
+        "languages.svg": repository_card(repositories, projects, reviews, languages),
     }
     OUTPUT.mkdir(exist_ok=True)
     for name, svg in cards.items():

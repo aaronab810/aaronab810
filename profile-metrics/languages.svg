@@ -1,29 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="424" height="292" viewBox="0 0 424 292" role="img" aria-labelledby="title desc">
-<title id="title">Language and repository breakdown</title><desc id="desc">GitHub language bytes from public repositories excluding forks and this profile.</desc>
-<rect x=".5" y=".5" width="423" height="291" rx="10" fill="#101923" stroke="#344457"/>
+<title id="title">Language and repository breakdown</title><desc id="desc">Pull requests and code language bytes from original public projects.</desc>
+<style>:root{--fg:#f0f6fc;--muted:#a9b6c3;--accent:#79b8ff;--line:#303b48}@media(prefers-color-scheme:light){:root{--fg:#1f2328;--muted:#495563;--accent:#0969da;--line:#d1d9e0}}</style>
 <g font-family="Segoe UI, Arial, sans-serif">
-<text x="22" y="30" font-size="15" fill="#7bd5ea" font-weight="bold">Public repositories</text>
-<text x="22" y="76" font-size="36" fill="#eff6fc" font-weight="bold">5</text>
-<text x="22" y="98" font-size="13" fill="#a8bacd" font-weight="normal">Repositories</text>
-<text x="220" y="76" font-size="36" fill="#eff6fc" font-weight="bold">2</text>
-<text x="220" y="98" font-size="13" fill="#a8bacd" font-weight="normal">Forks</text>
-<rect x="22" y="116" width="380" height="1" rx="0" fill="#344457"/>
-<text x="22" y="142" font-size="13" fill="#a8bacd" font-weight="normal">Language share · public repos excluding forks</text>
-<text x="22" y="171" font-size="13" fill="#eff6fc" font-weight="normal">Jupyter Notebook</text>
-<text x="357" y="171" font-size="12" fill="#a8bacd" font-weight="normal">56.8%</text>
-<rect x="22" y="178" width="380" height="5" rx="3" fill="#25364a"/>
-<rect x="22" y="178" width="216" height="5" rx="3" fill="#e98d57"/>
-<text x="22" y="202" font-size="13" fill="#eff6fc" font-weight="normal">Scala</text>
-<text x="357" y="202" font-size="12" fill="#a8bacd" font-weight="normal">25.0%</text>
-<rect x="22" y="209" width="380" height="5" rx="3" fill="#25364a"/>
-<rect x="22" y="209" width="95" height="5" rx="3" fill="#f07c85"/>
-<text x="22" y="233" font-size="13" fill="#eff6fc" font-weight="normal">Python</text>
-<text x="357" y="233" font-size="12" fill="#a8bacd" font-weight="normal">10.8%</text>
-<rect x="22" y="240" width="380" height="5" rx="3" fill="#25364a"/>
-<rect x="22" y="240" width="41" height="5" rx="3" fill="#67a9e6"/>
-<text x="22" y="264" font-size="13" fill="#eff6fc" font-weight="normal">Other</text>
-<text x="357" y="264" font-size="12" fill="#a8bacd" font-weight="normal">7.4%</text>
-<rect x="22" y="271" width="380" height="5" rx="3" fill="#25364a"/>
-<rect x="22" y="271" width="28" height="5" rx="3" fill="#a3b5cb"/>
+<text x="18" y="29" font-size="18" fill="var(--accent)" font-weight="bold" text-anchor="start">Pull requests</text>
+<text x="18" y="51" font-size="14" fill="var(--muted)" font-weight="normal" text-anchor="start">Across original public projects</text>
+<clipPath id="meter-65"><rect x="18" y="65" width="388" height="8" rx="4"/></clipPath><rect x="18" y="65" width="388" height="8" rx="4" fill="var(--line)"/><g clip-path="url(#meter-65)"><rect x="18" y="65" width="106" height="8" rx="0" fill="#3fb950"/><rect x="124" y="65" width="282" height="8" rx="0" fill="#a371f7"/></g>
+<text x="18" y="120" font-size="14" fill="var(--muted)" font-weight="normal" text-anchor="start">2 original projects  ·  2 forks  ·  5 public repos</text>
+<rect x="18" y="137" width="388" height="1" rx="0" fill="var(--line)"/>
+<text x="18" y="165" font-size="18" fill="var(--accent)" font-weight="bold" text-anchor="start">Most used languages</text>
+<text x="18" y="188" font-size="14" fill="var(--muted)" font-weight="normal" text-anchor="start">Share of code in original public projects</text>
+<circle cx="22" cy="91" r="4" fill="#3fb950"/><text x="32" y="95" font-size="14" fill="var(--fg)" font-weight="normal" text-anchor="start">3 open</text>
+<circle cx="153" cy="91" r="4" fill="#a371f7"/><text x="163" y="95" font-size="14" fill="var(--fg)" font-weight="normal" text-anchor="start">8 merged</text>
+<circle cx="284" cy="91" r="4" fill="#f85149"/><text x="294" y="95" font-size="14" fill="var(--fg)" font-weight="normal" text-anchor="start">0 closed</text>
+<clipPath id="meter-201"><rect x="18" y="201" width="388" height="8" rx="4"/></clipPath><rect x="18" y="201" width="388" height="8" rx="4" fill="var(--line)"/><g clip-path="url(#meter-201)"><rect x="18" y="201" width="221" height="8" rx="0" fill="#e58948"/><rect x="239" y="201" width="96" height="8" rx="0" fill="#ed6a79"/><rect x="335" y="201" width="42" height="8" rx="0" fill="#5b9cdc"/><rect x="377" y="201" width="27" height="8" rx="0" fill="#8ccd66"/><rect x="404" y="201" width="2" height="8" rx="0" fill="#91a4bb"/></g>
+<circle cx="22" cy="229" r="4" fill="#e58948"/><text x="32" y="233" font-size="14" fill="var(--fg)" font-weight="normal" text-anchor="start">Jupyter Notebook</text>
+<text x="199" y="233" font-size="12" fill="var(--muted)" font-weight="normal" text-anchor="end">56.8%</text>
+<circle cx="221" cy="229" r="4" fill="#ed6a79"/><text x="231" y="233" font-size="14" fill="var(--fg)" font-weight="normal" text-anchor="start">Scala</text>
+<text x="398" y="233" font-size="12" fill="var(--muted)" font-weight="normal" text-anchor="end">25.0%</text>
+<circle cx="22" cy="251" r="4" fill="#5b9cdc"/><text x="32" y="255" font-size="14" fill="var(--fg)" font-weight="normal" text-anchor="start">Python</text>
+<text x="199" y="255" font-size="12" fill="var(--muted)" font-weight="normal" text-anchor="end">10.8%</text>
+<circle cx="221" cy="251" r="4" fill="#8ccd66"/><text x="231" y="255" font-size="14" fill="var(--fg)" font-weight="normal" text-anchor="start">Shell</text>
+<text x="398" y="255" font-size="12" fill="var(--muted)" font-weight="normal" text-anchor="end">6.9%</text>
+<circle cx="22" cy="273" r="4" fill="#91a4bb"/><text x="32" y="277" font-size="14" fill="var(--fg)" font-weight="normal" text-anchor="start">Java</text>
+<text x="199" y="277" font-size="12" fill="var(--muted)" font-weight="normal" text-anchor="end">0.5%</text>
 </g>
 </svg>
