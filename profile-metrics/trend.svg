@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="848" height="166" viewBox="0 0 848 166" role="img" aria-labelledby="title desc">
-<title id="title">30-day comparison and 12-week contribution trend</title><desc id="desc">180 contributions in the past 30 days and 27 in the preceding 30 days. The chart covers 12 weeks including the current partial week. Peak · Dec 14–20 · 145.</desc>
+<title id="title">30-day comparison and 12-week contribution trend</title><desc id="desc">182 contributions in the past 30 days and 27 in the preceding 30 days. The chart covers 12 weeks including the current partial week. Peak · Dec 14–20 · 145.</desc>
 <style>:root{--fg:#f0f6fc;--muted:#a9b6c3;--accent:#79b8ff;--line:#303b48;--peak:#3fb950}@media(prefers-color-scheme:light){:root{--fg:#1f2328;--muted:#495563;--accent:#0969da;--line:#d1d9e0;--peak:#1a7f37}}</style>
 <g font-family="Segoe UI, Arial, sans-serif">
 <rect x="18" y="5" width="812" height="1" rx="0" fill="var(--line)"/>
 <text x="18" y="36" font-size="16" fill="var(--accent)" font-weight="bold" text-anchor="start">Contributions in the past 30 days</text>
-<text x="18" y="94" font-size="45" fill="var(--fg)" font-weight="bold" text-anchor="start">180</text>
+<text x="18" y="94" font-size="45" fill="var(--fg)" font-weight="bold" text-anchor="start">182</text>
 <text x="18" y="124" font-size="17" fill="var(--muted)" font-weight="normal" text-anchor="start">↑ 27 in the previous 30 days</text>
 <rect x="307" y="24" width="1" height="121" rx="0" fill="var(--line)"/>
 <text x="333" y="36" font-size="18" fill="var(--accent)" font-weight="bold" text-anchor="start">12-week contribution trend</text>
@@ -23,6 +23,6 @@
 <g><title>Nov 30–Dec 6 · 0 contributions</title><rect x="663" y="130" width="29" height="2" rx="3" fill="var(--line)"/></g>
 <g><title>Dec 7–13 · 5 contributions</title><rect x="704" y="129" width="29" height="3" rx="3" fill="var(--accent)"/></g>
 <g><title>Dec 14–20 · 145 contributions</title><rect x="745" y="55" width="29" height="77" rx="3" fill="var(--peak)"/></g>
-<g><title>Dec 21 · 3 contributions</title><rect x="786" y="130" width="29" height="2" rx="3" fill="var(--accent)"/></g>
+<g><title>Dec 21 · 5 contributions</title><rect x="786" y="129" width="29" height="3" rx="3" fill="var(--accent)"/></g>
 </g>
 </svg>
