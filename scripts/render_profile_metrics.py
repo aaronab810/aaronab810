@@ -2,11 +2,12 @@ from collections import Counter
 from datetime import date, timedelta
 from html import escape
 from html.parser import HTMLParser
-from itertools import groupby
+from itertools import groupby, takewhile
 import json
 from pathlib import Path
 import re
 from urllib.parse import quote
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 
@@ -26,7 +27,10 @@ PULL_REQUEST_STATES = (("Open", "#3fb950"), ("Merged", "#a371f7"), ("Closed", "#
 
 
 def fetch(url):
-    request = Request(url, headers={"User-Agent": "aaronab810-profile-metrics"})
+    request = Request(url, headers={
+        "User-Agent": "aaronab810-profile-metrics",
+        "Cache-Control": "no-cache",
+    })
     with urlopen(request, timeout=25) as response:
         return response.read().decode("utf-8")
 
@@ -81,6 +85,22 @@ def paginated(path):
     raise ValueError(f"Pagination exceeded the supported limit for {path}")
 
 
+def authored_pull_requests():
+    totals = []
+    for state in ("", " is:merged"):
+        query = quote(f"is:public is:pr author:{USER}{state}")
+        try:
+            result = api(f"/search/issues?q={query}&per_page=1")
+        except (URLError, TimeoutError) as error:
+            print(f"Public pull request search failed: {error}")
+            return None
+        if result["incomplete_results"]:
+            print("Public pull request search returned incomplete results.")
+            return None
+        totals.append(result["total_count"])
+    return tuple(totals)
+
+
 def label(x, y, value, size=14, color="var(--muted)", weight="normal", anchor="start"):
     return (
         f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
@@ -94,7 +114,7 @@ def box(x, y, width, height, color, radius=3):
 
 def card(title, description, elements):
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="424" height="292" viewBox="0 0 424 292" '
+        '<svg xmlns="http://www.w3.org/2000/svg" width="424" height="320" viewBox="0 0 424 320" '
         'role="img" aria-labelledby="title desc">\n'
         f'<title id="title">{escape(title)}</title><desc id="desc">{escape(description)}</desc>\n'
         '<style>:root{--fg:#f0f6fc;--muted:#a9b6c3;--accent:#79b8ff;--line:#303b48}'
@@ -152,42 +172,55 @@ def activity_card(total, days):
     sunday = newest - timedelta(days=(newest.weekday() + 1) % 7)
     first = sunday - timedelta(weeks=25)
     activity = [days.get(first + timedelta(days=i), (0, None)) for i in range((newest - first).days + 1)]
-    streak = max((sum(1 for _ in run) for yes, run in groupby(activity, key=lambda day: day[0] > 0) if yes), default=0)
+    active_flags = [level > 0 for level, _ in activity]
+    longest = max((sum(1 for _ in run) for active_day, run in groupby(active_flags) if active_day), default=0)
+    # An empty day in progress does not end yesterday's streak.
+    streak_end = len(active_flags) if active_flags[-1] else len(active_flags) - 1
+    current = sum(takewhile(bool, reversed(active_flags[:streak_end])))
+    recent = [count for _, count in activity[-30:]]
     elements = [
         section(29, "GitHub activity"), label(18, 51, "Past 12 months"),
         label(18, 82, f"{total:,}", 23, "var(--fg)", "bold"),
         label(86, 82, "Contributions", 15),
         label(229, 82, active, 23, "var(--fg)", "bold"),
         label(272, 82, "Active days", 15),
-        rule(104), section(133, "Contribution calendar"),
-        label(18, 152, "Last 26 weeks"),
-        label(273, 190, f"{streak} days", 18, "var(--fg)", "bold"),
-        label(273, 212, "Longest streak"),
+        rule(125), section(154, "Contribution calendar"),
+        label(18, 173, "Last 26 weeks"),
+        label(273, 200, current, 18, "var(--fg)", "bold"),
+        label(273, 218, "Current streak (days)"),
+        label(273, 243, longest, 18, "var(--fg)", "bold"),
+        label(273, 261, "Longest streak (days)"),
     ]
+    if len(recent) == 30 and all(count is not None for count in recent):
+        elements.append(label(18, 110, f"{sum(recent):,} contributions in the past 30 days"))
     if all(count is not None for _, count in activity):
         elements.extend([
-            label(273, 243, max(count for _, count in activity), 18, "var(--fg)", "bold"),
-            label(273, 265, "Busiest day"),
+            label(273, 287, max(count for _, count in activity), 18, "var(--fg)", "bold"),
+            label(273, 305, "Busiest day"),
         ])
     for week in range(26):
         for day in range(7):
             point = first + timedelta(weeks=week, days=day)
             if point <= newest:
                 level, _ = days.get(point, (0, None))
-                elements.append(calendar_tile(68 + week * 6.9 - day * 7.4, 174 + week * 3.1 + day * 4.4, level))
+                elements.append(calendar_tile(68 + week * 6.9 - day * 7.4, 197 + week * 3.1 + day * 4.4, level))
     return card("GitHub contribution activity", f"{total} contributions across {active} active days in the past year.", elements)
 
 
-def repository_card(repositories, projects, reviews, languages):
+def repository_card(repositories, projects, reviews, languages, authored):
     forks = sum(repo["fork"] for repo in repositories)
+    shift = 21 if authored is not None else 0
     elements = [
         section(29, "Pull requests"),
         label(18, 51, "Across original public projects"),
         meter(65, [(reviews[state], color) for state, color in PULL_REQUEST_STATES]),
         label(18, 120, f"{len(projects)} original projects  ·  {forks} forks  ·  {len(repositories)} public repos", 14),
-        rule(137), section(165, "Most used languages"),
-        label(18, 188, "Share of code in original public projects"),
+        rule(137 + shift), section(165 + shift, "Most used languages"),
+        label(18, 188 + shift, "Share of code in original public projects"),
     ]
+    if authored is not None:
+        opened, merged = authored
+        elements.append(label(18, 141, f"My public PRs  ·  {opened:,} authored  ·  {merged:,} merged", 14, "var(--fg)"))
     for i, (state, color) in enumerate(PULL_REQUEST_STATES):
         elements.append(legend(22 + 131 * i, 95, f"{reviews[state]} {state.lower()}", color))
     total = languages.total()
@@ -195,12 +228,12 @@ def repository_card(repositories, projects, reviews, languages):
     if len(languages) > 6:
         shares = shares[:5] + [("Other", total - sum(count for _, count in shares[:5]))]
     entries = [(name, count, LANGUAGE_COLORS.get(name, "#91a4bb")) for name, count in shares]
-    elements.append(meter(201, [(count, color) for _, count, color in entries]))
+    elements.append(meter(201 + shift, [(count, color) for _, count, color in entries]))
     if not entries:
-        elements.append(label(18, 235, "No language bytes reported."))
+        elements.append(label(18, 235 + shift, "No language bytes reported."))
     for i, (name, count, color) in enumerate(entries):
         x = 22 + 199 * (i % 2)
-        y = 233 + 22 * (i // 2)
+        y = 233 + shift + 22 * (i // 2)
         elements.extend([
             legend(x, y, name, color),
             label(x + 177, y, f"{count / total:.1%}", 12, anchor="end"),
@@ -210,6 +243,9 @@ def repository_card(repositories, projects, reviews, languages):
 
 def main():
     total, days = public_calendar()
+    OUTPUT.mkdir(exist_ok=True)
+    (OUTPUT / "activity.svg").write_text(activity_card(total, days), encoding="utf-8", newline="\n")
+
     repositories = [repo for repo in paginated(f"/users/{USER}/repos?type=owner") if not repo["private"]]
     projects = [repo for repo in repositories if not repo["fork"] and repo["name"].lower() != USER.lower()]
     languages = Counter()
@@ -226,13 +262,13 @@ def main():
                 reviews["Merged"] += 1
             else:
                 reviews["Closed"] += 1
-    cards = {
-        "activity.svg": activity_card(total, days),
-        "languages.svg": repository_card(repositories, projects, reviews, languages),
-    }
-    OUTPUT.mkdir(exist_ok=True)
-    for name, svg in cards.items():
-        (OUTPUT / name).write_text(svg, encoding="utf-8", newline="\n")
+    authored = authored_pull_requests()
+    repository_path = OUTPUT / "languages.svg"
+    if authored is None and repository_path.exists():
+        print("Keeping the previous repository card until public pull request totals are available.")
+        return
+    svg = repository_card(repositories, projects, reviews, languages, authored)
+    repository_path.write_text(svg, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

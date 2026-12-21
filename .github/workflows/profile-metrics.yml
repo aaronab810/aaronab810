@@ -7,7 +7,7 @@ on:
       - scripts/render_profile_metrics.py
       - .github/workflows/profile-metrics.yml
   schedule:
-    - cron: '23 4 * * 1'
+    - cron: '53 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -22,9 +22,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        id: checkout
       - name: Render public GitHub metrics
         run: python3 scripts/render_profile_metrics.py
       - name: Publish changed cards
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: |
           git add -- profile-metrics/activity.svg profile-metrics/languages.svg
           if git diff --cached --quiet; then
