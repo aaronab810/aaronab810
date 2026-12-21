@@ -112,14 +112,14 @@ def box(x, y, width, height, color, radius=3):
     return f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{radius}" fill="{color}"/>'
 
 
-def card(title, description, elements):
+def card(title, description, elements, width=424, height=320):
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="424" height="320" viewBox="0 0 424 320" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
         'role="img" aria-labelledby="title desc">\n'
         f'<title id="title">{escape(title)}</title><desc id="desc">{escape(description)}</desc>\n'
-        '<style>:root{--fg:#f0f6fc;--muted:#a9b6c3;--accent:#79b8ff;--line:#303b48}'
+        '<style>:root{--fg:#f0f6fc;--muted:#a9b6c3;--accent:#79b8ff;--line:#303b48;--peak:#3fb950}'
         '@media(prefers-color-scheme:light){:root{--fg:#1f2328;--muted:#495563;'
-        '--accent:#0969da;--line:#d1d9e0}}</style>\n'
+        '--accent:#0969da;--line:#d1d9e0;--peak:#1a7f37}}</style>\n'
         '<g font-family="Segoe UI, Arial, sans-serif">\n' + "\n".join(elements) + "\n</g>\n</svg>\n"
     )
 
@@ -177,22 +177,19 @@ def activity_card(total, days):
     # An empty day in progress does not end yesterday's streak.
     streak_end = len(active_flags) if active_flags[-1] else len(active_flags) - 1
     current = sum(takewhile(bool, reversed(active_flags[:streak_end])))
-    recent = [count for _, count in activity[-30:]]
     elements = [
         section(29, "GitHub activity"), label(18, 51, "Past 12 months"),
         label(18, 82, f"{total:,}", 23, "var(--fg)", "bold"),
         label(86, 82, "Contributions", 15),
         label(229, 82, active, 23, "var(--fg)", "bold"),
         label(272, 82, "Active days", 15),
-        rule(125), section(154, "Contribution calendar"),
-        label(18, 173, "Last 26 weeks"),
+        rule(111), section(143, "Contribution calendar"),
+        label(18, 162, "Last 26 weeks"),
         label(273, 200, current, 18, "var(--fg)", "bold"),
         label(273, 218, "Current streak (days)"),
         label(273, 243, longest, 18, "var(--fg)", "bold"),
         label(273, 261, "Longest streak (days)"),
     ]
-    if len(recent) == 30 and all(count is not None for count in recent):
-        elements.append(label(18, 110, f"{sum(recent):,} contributions in the past 30 days"))
     if all(count is not None for _, count in activity):
         elements.extend([
             label(273, 287, max(count for _, count in activity), 18, "var(--fg)", "bold"),
@@ -203,8 +200,64 @@ def activity_card(total, days):
             point = first + timedelta(weeks=week, days=day)
             if point <= newest:
                 level, _ = days.get(point, (0, None))
-                elements.append(calendar_tile(68 + week * 6.9 - day * 7.4, 197 + week * 3.1 + day * 4.4, level))
+                elements.append(calendar_tile(68 + week * 6.9 - day * 7.4, 188 + week * 3.1 + day * 4.4, level))
     return card("GitHub contribution activity", f"{total} contributions across {active} active days in the past year.", elements)
+
+
+def week_label(start, end):
+    beginning = f"{start:%b} {start.day}"
+    if start == end:
+        return beginning
+    ending = str(end.day) if start.month == end.month else f"{end:%b} {end.day}"
+    return f"{beginning}–{ending}"
+
+
+def contribution_trend(days):
+    latest = max(days)
+    this_monday = latest - timedelta(days=latest.weekday())
+    first_monday = this_monday - timedelta(weeks=11)
+    counts = [
+        days.get(first_monday + timedelta(days=offset), (0, None))[1]
+        for offset in range((latest - first_monday).days + 1)
+    ]
+    if any(count is None for count in counts):
+        return None
+
+    current = sum(counts[-30:])
+    previous = sum(counts[-60:-30])
+    weekly = [sum(counts[7 * week:7 * (week + 1)]) for week in range(12)]
+    peak_index = max(range(12), key=lambda index: (weekly[index], index))
+    peak_total = weekly[peak_index]
+    peak_start = first_monday + timedelta(weeks=peak_index)
+    peak_dates = week_label(peak_start, min(latest, peak_start + timedelta(days=6)))
+    peak_label = f"Peak · {peak_dates} · {peak_total:,}" if peak_total else "No contributions in this period"
+    comparison = "↑" if current > previous else "↓" if current < previous else "→"
+    elements = [
+        box(18, 5, 812, 1, "var(--line)", 0),
+        label(18, 36, "Contributions in the past 30 days", 16, "var(--accent)", "bold"),
+        label(18, 94, f"{current:,}", 45, "var(--fg)", "bold"),
+        label(18, 124, f"{comparison} {previous:,} in the previous 30 days", 17),
+        box(307, 24, 1, 121, "var(--line)", 0),
+        label(333, 36, "12-week contribution trend", 18, "var(--accent)", "bold"),
+        label(830, 36, peak_label, 15, "var(--fg)", anchor="end"),
+        box(333, 133, 497, 1, "var(--line)", 0),
+        label(333, 154, f"{first_monday:%b} {first_monday.day}", 14),
+        label(830, 154, "This week", 14, anchor="end"),
+    ]
+    for index, total in enumerate(weekly):
+        x = 335 + 41 * index
+        bar = max(2, round(77 * total / peak_total)) if peak_total else 2
+        color = "var(--peak)" if total and index == peak_index else "var(--accent)" if total else "var(--line)"
+        start = first_monday + timedelta(weeks=index)
+        date_range = week_label(start, min(latest, start + timedelta(days=6)))
+        elements.append(
+            f'<g><title>{date_range} · {total:,} contributions</title>{box(x, 132 - bar, 29, bar, color, 3)}</g>'
+        )
+    description = (
+        f"{current} contributions in the past 30 days and {previous} in the preceding 30 days. "
+        f"The chart covers 12 weeks including the current partial week. {peak_label}."
+    )
+    return card("30-day comparison and 12-week contribution trend", description, elements, width=848, height=166)
 
 
 def repository_card(repositories, projects, reviews, languages, authored):
@@ -245,6 +298,11 @@ def main():
     total, days = public_calendar()
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "activity.svg").write_text(activity_card(total, days), encoding="utf-8", newline="\n")
+    trend = contribution_trend(days)
+    if trend is None:
+        print("::warning::Keeping the previous contribution trend because GitHub omitted daily totals.")
+    else:
+        (OUTPUT / "trend.svg").write_text(trend, encoding="utf-8", newline="\n")
 
     repositories = [repo for repo in paginated(f"/users/{USER}/repos?type=owner") if not repo["private"]]
     projects = [repo for repo in repositories if not repo["fork"] and repo["name"].lower() != USER.lower()]

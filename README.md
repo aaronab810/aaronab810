@@ -4,6 +4,8 @@
 | :---: | :---: |
 | ![GitHub activity and a six-month contribution calendar](profile-metrics/activity.svg) | ![Pull requests and language breakdown across public projects](profile-metrics/languages.svg) |
 
+![30-day contribution comparison and a 12-week chart highlighting the busiest week](profile-metrics/trend.svg)
+
 ## Projects & research
 
 - **[Reddit Activity and Dubai Property Registrations](https://github.com/aaronab810/dld_reddit)** · Co-authored a reproducible study using weekly Reddit and land-registration data. I helped publish the aggregate dataset and reproduction tools.
