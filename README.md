@@ -20,5 +20,5 @@ I also contributed to the mite-detection workflow and demo interface in [Buzzlyt
     <img src="preview-art/rain.gif" width="520" alt="Pixel art of a candlelit window on a rainy night">
   </picture>
   <br>
-  <sub><a href="https://opengameart.org/content/animated-lofi-pixel-art-background-320x180">Rainy by the Window by Fading Pixels</a> · CC0</sub>
+  <sub><a href="https://opengameart.org/content/animated-lofi-pixel-art-background-320x180"></a> · CC0</sub>
 </p>
